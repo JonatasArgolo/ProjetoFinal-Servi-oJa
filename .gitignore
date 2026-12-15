@@ -1,0 +1,29 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+# Secrets & Environment
+.env
+.env.local
+appsettings.Production.json
+appsettings.*.local.json
+
+# Local uploads
+backend/wwwroot/uploads/
+backend/uploads/
+
+# OS
+.DS_Store
+Thumbs.db
