@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { ApiService } from '../../../core/services/api.service';
+import { ThemeService } from '../../../core/services/theme.service';
 import { Notificacao } from '../../../core/models/api.models';
 
 @Component({
@@ -31,6 +32,16 @@ import { Notificacao } from '../../../core/models/api.models';
         </nav>
 
         <div class="nav-actions">
+          <button
+            class="btn btn-outline btn-sm"
+            type="button"
+            (click)="theme.toggle()"
+            [attr.aria-label]="theme.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+            [title]="theme.isDark() ? 'Modo claro' : 'Modo escuro'"
+          >
+            {{ theme.isDark() ? '☀️' : '🌙' }}
+          </button>
+
           @if (auth.isAuthenticated()) {
             <div class="notif-wrapper">
               <button class="btn btn-outline btn-sm" type="button" (click)="alternarNotificacoes()">
@@ -83,7 +94,7 @@ import { Notificacao } from '../../../core/models/api.models';
   `,
   styles: [`
     .navbar {
-      background: #ffffff;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
@@ -202,7 +213,10 @@ import { Notificacao } from '../../../core/models/api.models';
       font-size: 1rem;
     }
     @media (max-width: 860px) {
-      .menu-toggle { display: inline-flex; }
+      .menu-toggle {
+        display: inline-flex;
+        color: var(--text);
+      }
       .user-pill { display: none; }
       .nav-links {
         display: none;
@@ -210,7 +224,7 @@ import { Notificacao } from '../../../core/models/api.models';
         left: 0;
         right: 0;
         top: 64px;
-        background: #fff;
+        background: var(--surface);
         flex-direction: column;
         align-items: stretch;
         padding: 1rem 1.25rem;
@@ -222,6 +236,7 @@ import { Notificacao } from '../../../core/models/api.models';
 })
 export class NavbarComponent implements OnInit {
   readonly auth = inject(AuthService);
+  readonly theme = inject(ThemeService);
   private readonly api = inject(ApiService);
 
   readonly menuAberto = signal(false);

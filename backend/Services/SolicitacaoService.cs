@@ -112,7 +112,7 @@ public class SolicitacaoService
                 .Select(p => (int?)p.Id)
                 .FirstOrDefaultAsync();
 
-            query = query.Where(s => s.PrestadorId == prestadorId || s.ClienteId == usuarioId);
+            query = query.Where(s => (prestadorId.HasValue && s.PrestadorId == prestadorId.Value) || s.ClienteId == usuarioId);
         }
 
         if (status.HasValue)
@@ -140,7 +140,7 @@ public class SolicitacaoService
 
     public async Task<ServiceResult<SolicitacaoDto>> AtualizarStatusAsync(int id, int usuarioId, TipoUsuario tipoUsuario, AtualizarStatusSolicitacaoDto dto)
     {
-        var solicitacao = await QueryCompleta().FirstOrDefaultAsync(s => s.Id == id);
+        var solicitacao = await _db.Solicitacoes.FirstOrDefaultAsync(s => s.Id == id);
         if (solicitacao is null)
             return ServiceResult<SolicitacaoDto>.NotFound("Solicitação não encontrada.");
 
@@ -155,17 +155,20 @@ public class SolicitacaoService
         else if (tipoUsuario == TipoUsuario.Prestador)
         {
             var prestadorId = await _db.Prestadores.Where(p => p.UsuarioId == usuarioId).Select(p => (int?)p.Id).FirstOrDefaultAsync();
-            if (solicitacao.PrestadorId != prestadorId)
+            if (!prestadorId.HasValue || solicitacao.PrestadorId != prestadorId.Value)
                 return ServiceResult<SolicitacaoDto>.Forbidden("Você só pode atualizar solicitações atribuídas a você.");
         }
 
+        Prestador? prestadorAtribuido = null;
+        var prestadorAnteriorId = solicitacao.PrestadorId;
+
         if (dto.PrestadorId.HasValue && tipoUsuario == TipoUsuario.Admin)
         {
-            var prestadorExiste = await _db.Prestadores.AnyAsync(p => p.Id == dto.PrestadorId.Value);
-            if (!prestadorExiste)
+            prestadorAtribuido = await _db.Prestadores.FirstOrDefaultAsync(p => p.Id == dto.PrestadorId.Value);
+            if (prestadorAtribuido is null)
                 return ServiceResult<SolicitacaoDto>.BadRequest("Prestador informado não encontrado.");
 
-            solicitacao.PrestadorId = dto.PrestadorId.Value;
+            solicitacao.PrestadorId = prestadorAtribuido.Id;
         }
 
         var statusAnterior = solicitacao.Status;
@@ -189,6 +192,18 @@ public class SolicitacaoService
             Mensagem = $"Status atualizado para: {dto.Status.ToDisplayName()}.",
             DataCriacao = DateTime.UtcNow
         });
+
+        if (prestadorAtribuido is not null && prestadorAtribuido.Id != prestadorAnteriorId)
+        {
+            _db.Notificacoes.Add(new Notificacao
+            {
+                UsuarioId = prestadorAtribuido.UsuarioId,
+                SolicitacaoId = solicitacao.Id,
+                Titulo = $"Nova solicitação atribuída (#{solicitacao.Id})",
+                Mensagem = "Uma solicitação de serviço foi atribuída a você no Painel Gestão.",
+                DataCriacao = DateTime.UtcNow
+            });
+        }
 
         await _db.SaveChangesAsync();
 

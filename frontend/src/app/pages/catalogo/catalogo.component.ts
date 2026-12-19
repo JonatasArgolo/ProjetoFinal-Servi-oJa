@@ -124,6 +124,8 @@ import { Categoria, Prestador, Servico } from '../../core/models/api.models';
         border: 1px solid var(--border);
         border-radius: 8px;
         font-family: inherit;
+        background: var(--input-bg);
+        color: var(--text);
       }
     }
     .service-card {

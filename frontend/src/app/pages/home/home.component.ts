@@ -112,7 +112,7 @@ import { Categoria } from '../../core/models/api.models';
   styles: [`
     .hero {
       padding: 3.2rem 0 2.5rem;
-      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+      background: linear-gradient(180deg, var(--hero-start) 0%, var(--bg) 100%);
     }
     .hero-grid {
       display: grid;
@@ -153,7 +153,7 @@ import { Categoria } from '../../core/models/api.models';
       }
     }
     .section { padding: 2.5rem 0; }
-    .alt-bg { background: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .alt-bg { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
     .section-head {
       display: flex;
       justify-content: space-between;

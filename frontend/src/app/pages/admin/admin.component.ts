@@ -52,7 +52,12 @@ import {
                 <div>
                   <span class="badge">#{{ s.id }} • {{ s.categoriaNome }}</span>
                   <h3>{{ s.servicoNome }}</h3>
-                  <small class="muted">Cliente: {{ s.clienteNome }} ({{ s.clienteTelefone }}) • {{ s.endereco }}</small>
+                  <small class="muted">
+                    Cliente: {{ s.clienteNome }} ({{ s.clienteTelefone }}) • {{ s.endereco }}
+                    @if (s.prestadorNome) {
+                      <span> • Prestador: <strong>{{ s.prestadorNome }}</strong></span>
+                    }
+                  </small>
                 </div>
                 <span class="badge badge-warning">{{ s.statusNome }}</span>
               </div>
