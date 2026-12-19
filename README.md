@@ -2,6 +2,14 @@
 
 Aplicação web completa para conectar clientes e prestadores de serviços por meio de catálogo público, questionário interativo por categoria, envio de solicitações com anexos, integração com WhatsApp, emissão/aceite de orçamentos e acompanhamento de status em tempo real.
 
+## Links em Produção
+
+- **Frontend (Vercel):** https://projeto-final-servi-o-ja.vercel.app
+- **API (Render):** https://servicoja-api-ljpw.onrender.com
+- **Swagger UI:** https://servicoja-api-ljpw.onrender.com/swagger
+- **Health Check:** https://servicoja-api-ljpw.onrender.com/api/health
+- **Banco de Dados:** MySQL gerenciado no Aiven
+
 ## Estrutura do Repositório
 
 ```text
