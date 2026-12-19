@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -9,10 +10,18 @@ using projetoFinal.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Banco de Dados MySQL
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("MYSQL_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' não configurada.");
+// 1. Banco de Dados MySQL (aceita formato ADO.NET ou URI mysql:// do Aiven/Railway)
+var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(rawConnectionString))
+{
+    rawConnectionString = Environment.GetEnvironmentVariable("MYSQL_CONNECTION_STRING");
+}
+if (string.IsNullOrWhiteSpace(rawConnectionString))
+{
+    throw new InvalidOperationException("Connection string 'DefaultConnection' não configurada.");
+}
+
+var connectionString = NormalizarConnectionStringMySql(rawConnectionString);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySQL(connectionString));
@@ -52,8 +61,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // 4. CORS para o Frontend Angular
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["http://localhost:4200"];
+var allowedOrigins = (builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200"])
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .Select(o => o.Trim().TrimEnd('/'))
+    .Distinct()
+    .ToArray();
 
 builder.Services.AddCors(options =>
 {
@@ -114,6 +126,11 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
@@ -121,10 +138,7 @@ app.UseSwaggerUI(c =>
     c.RoutePrefix = "swagger";
 });
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 
 app.UseStaticFiles();
 app.UseCors("FrontendPolicy");
@@ -133,3 +147,42 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static string NormalizarConnectionStringMySql(string value)
+{
+    value = value.Trim();
+    if (!value.StartsWith("mysql://", StringComparison.OrdinalIgnoreCase))
+    {
+        return value;
+    }
+
+    var uri = new Uri(value);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var user = Uri.UnescapeDataString(userInfo[0]);
+    var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty;
+    var database = uri.AbsolutePath.TrimStart('/');
+    var port = uri.Port > 0 ? uri.Port : 3306;
+
+    var sslMode = "Required";
+    if (!string.IsNullOrEmpty(uri.Query))
+    {
+        foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = pair.Split('=', 2);
+            if (kv.Length == 2 && kv[0].Equals("ssl-mode", StringComparison.OrdinalIgnoreCase))
+            {
+                sslMode = Uri.UnescapeDataString(kv[1]).ToLowerInvariant() switch
+                {
+                    "disabled" => "None",
+                    "required" => "Required",
+                    "preferred" => "Preferred",
+                    "verify_ca" => "VerifyCA",
+                    "verify_identity" => "VerifyFull",
+                    _ => "Required"
+                };
+            }
+        }
+    }
+
+    return $"Server={uri.Host};Port={port};Database={database};Uid={user};Pwd={password};SslMode={sslMode};";
+}
