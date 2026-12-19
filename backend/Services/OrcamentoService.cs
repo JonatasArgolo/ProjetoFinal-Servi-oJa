@@ -37,6 +37,9 @@ public class OrcamentoService
         if (tipoUsuario == TipoUsuario.Prestador && prestador.UsuarioId != usuarioId)
             return ServiceResult<OrcamentoDto>.Forbidden("Prestador só pode emitir orçamento em seu próprio nome.");
 
+        if (tipoUsuario == TipoUsuario.Prestador && solicitacao.PrestadorId.HasValue && solicitacao.PrestadorId != prestador.Id)
+            return ServiceResult<OrcamentoDto>.Forbidden("Esta solicitação já está atribuída a outro prestador.");
+
         var orcamento = new Orcamento
         {
             SolicitacaoId = dto.SolicitacaoId,
@@ -53,13 +56,17 @@ public class OrcamentoService
         solicitacao.PrestadorId ??= dto.PrestadorId;
         solicitacao.Status = StatusSolicitacao.AguardandoConfirmacaoCliente;
 
+        var origemOrcamento = tipoUsuario == TipoUsuario.Admin
+            ? $"administrador para execução por {prestador.Usuario.Nome}"
+            : $"prestador {prestador.Usuario.Nome}";
+
         _db.Orcamentos.Add(orcamento);
         _db.HistoricosStatus.Add(new HistoricoStatusSolicitacao
         {
             SolicitacaoId = solicitacao.Id,
             StatusAnterior = statusAnterior,
             StatusNovo = StatusSolicitacao.AguardandoConfirmacaoCliente,
-            Observacao = $"Orçamento de R$ {dto.Valor:N2} emitido pelo prestador {prestador.Usuario.Nome}.",
+            Observacao = $"Orçamento de R$ {dto.Valor:N2} emitido pelo {origemOrcamento}.",
             AlteradoPorUsuarioId = usuarioId,
             DataAlteracao = DateTime.UtcNow
         });

@@ -112,7 +112,10 @@ public class SolicitacaoService
                 .Select(p => (int?)p.Id)
                 .FirstOrDefaultAsync();
 
-            query = query.Where(s => (prestadorId.HasValue && s.PrestadorId == prestadorId.Value) || s.ClienteId == usuarioId);
+            query = query.Where(s =>
+                s.PrestadorId == null ||
+                (prestadorId.HasValue && s.PrestadorId == prestadorId.Value) ||
+                s.ClienteId == usuarioId);
         }
 
         if (status.HasValue)
@@ -155,8 +158,14 @@ public class SolicitacaoService
         else if (tipoUsuario == TipoUsuario.Prestador)
         {
             var prestadorId = await _db.Prestadores.Where(p => p.UsuarioId == usuarioId).Select(p => (int?)p.Id).FirstOrDefaultAsync();
-            if (!prestadorId.HasValue || solicitacao.PrestadorId != prestadorId.Value)
-                return ServiceResult<SolicitacaoDto>.Forbidden("Você só pode atualizar solicitações atribuídas a você.");
+            if (!prestadorId.HasValue)
+                return ServiceResult<SolicitacaoDto>.Forbidden("Perfil de prestador não encontrado.");
+
+            if (solicitacao.PrestadorId.HasValue && solicitacao.PrestadorId != prestadorId.Value)
+                return ServiceResult<SolicitacaoDto>.Forbidden("Você só pode atualizar solicitações disponíveis ou atribuídas a você.");
+
+            // Se a solicitação ainda não tinha prestador, assume automaticamente ao atualizar o status.
+            solicitacao.PrestadorId ??= prestadorId.Value;
         }
 
         Prestador? prestadorAtribuido = null;
@@ -274,7 +283,7 @@ public class SolicitacaoService
     {
         if (tipoUsuario == TipoUsuario.Admin) return true;
         if (s.ClienteId == usuarioId) return true;
-        if (tipoUsuario == TipoUsuario.Prestador && s.Prestador?.UsuarioId == usuarioId) return true;
+        if (tipoUsuario == TipoUsuario.Prestador && (s.PrestadorId == null || s.Prestador?.UsuarioId == usuarioId)) return true;
         return false;
     }
 

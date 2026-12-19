@@ -99,7 +99,7 @@ export class LoginComponent {
     this.auth.login(this.email, this.senha).subscribe({
       next: () => {
         this.carregando.set(false);
-        this.router.navigate(['/minhas-solicitacoes']);
+        this.router.navigate([this.auth.canManage() ? '/admin' : '/minhas-solicitacoes']);
       },
       error: (err) => {
         this.carregando.set(false);

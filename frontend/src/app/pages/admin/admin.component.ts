@@ -51,6 +51,9 @@ import {
               <div class="row-top">
                 <div>
                   <span class="badge">#{{ s.id }} • {{ s.categoriaNome }}</span>
+                  @if (!s.prestadorId) {
+                    <span class="badge badge-muted">Disponível (sem prestador)</span>
+                  }
                   <h3>{{ s.servicoNome }}</h3>
                   <small class="muted">
                     Cliente: {{ s.clienteNome }} ({{ s.clienteTelefone }}) • {{ s.endereco }}
