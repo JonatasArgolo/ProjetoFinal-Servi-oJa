@@ -39,8 +39,8 @@ public static class DbSeeder
             Nome = "Ana Paula Souza",
             Email = "ana@prestador.com",
             SenhaHash = BCrypt.Net.BCrypt.HashPassword("Prestador@123"),
-            Telefone = "5511977772222",
-            Endereco = "Zona Oeste - São Paulo/SP",
+            Telefone = "5571977772222",
+            Endereco = "Brotas - Salvador/BA",
             TipoUsuario = TipoUsuario.Prestador
         };
 
@@ -71,8 +71,8 @@ public static class DbSeeder
             UsuarioId = usuarioPrestador2.Id,
             Descricao = "Especialista em hidráulica, detecção de vazamentos e manutenção predial preventiva.",
             Especialidade = "Hidráulica e Encanamento",
-            RegiaoAtendimento = "São Paulo - Zona Oeste e Norte",
-            TelefoneContato = "5511977772222"
+            RegiaoAtendimento = "Brotas - Salvador/BA",
+            TelefoneContato = "5571977772222"
         };
 
         db.Prestadores.AddRange(prestador1, prestador2);
