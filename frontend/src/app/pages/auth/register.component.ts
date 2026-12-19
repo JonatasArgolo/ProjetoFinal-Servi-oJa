@@ -99,47 +99,46 @@ import { TipoUsuario } from '../../core/models/api.models';
     </div>
 
     @if (mostrarModalLgpd()) {
-      <div class="modal-backdrop">
-        <div class="card modal-lgpd" role="dialog" aria-modal="true" aria-labelledby="lgpd-title" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <div>
-              <h2 id="lgpd-title">Termos de Privacidade e LGPD</h2>
-              <p class="modal-subtitle">Lei Geral de Proteção de Dados Pessoais — Lei nº 13.709/2018</p>
-            </div>
-            <button type="button" class="modal-close" aria-label="Fechar" (click)="recusarLgpd()">✕</button>
+      <div class="terms-overlay"></div>
+      <div class="terms-panel" (click)="$event.stopPropagation()">
+        <div class="terms-header">
+          <div>
+            <h2>Termos de Privacidade e LGPD</h2>
+            <p class="terms-subtitle">Lei Geral de Proteção de Dados Pessoais — Lei nº 13.709/2018</p>
           </div>
+          <button type="button" class="terms-close" aria-label="Fechar" (click)="recusarLgpd()">✕</button>
+        </div>
 
-          <div class="lgpd-content">
-            <h4>1. Dados Coletados</h4>
-            <p>
-              Coletamos nome completo, e-mail, telefone/WhatsApp, endereço e informações técnicas fornecidas
-              no questionário de solicitação de serviços (incluindo fotos/vídeos enviados opcionalmente).
-            </p>
+        <div class="terms-body">
+          <h4>1. Dados Coletados</h4>
+          <p>
+            Coletamos nome completo, e-mail, telefone/WhatsApp, endereço e informações técnicas fornecidas
+            no questionário de solicitação de serviços (incluindo fotos/vídeos enviados opcionalmente).
+          </p>
 
-            <h4>2. Finalidade do Tratamento</h4>
-            <p>
-              Seus dados são utilizados exclusivamente para: autenticação na plataforma, conexão entre clientes
-              e prestadores de serviços, elaboração de orçamentos, comunicação via WhatsApp e acompanhamento
-              do histórico de solicitações.
-            </p>
+          <h4>2. Finalidade do Tratamento</h4>
+          <p>
+            Seus dados são utilizados exclusivamente para: autenticação na plataforma, conexão entre clientes
+            e prestadores de serviços, elaboração de orçamentos, comunicação via WhatsApp e acompanhamento
+            do histórico de solicitações.
+          </p>
 
-            <h4>3. Armazenamento e Segurança</h4>
-            <p>
-              As senhas são armazenadas com criptografia irreversível (hash seguro) e o acesso às funcionalidades
-              privadas é protegido por autenticação JWT. Seus dados pessoais não são comercializados com terceiros.
-            </p>
+          <h4>3. Armazenamento e Segurança</h4>
+          <p>
+            As senhas são armazenadas com criptografia irreversível (hash seguro) e o acesso às funcionalidades
+            privadas é protegido por autenticação JWT. Seus dados pessoais não são comercializados com terceiros.
+          </p>
 
-            <h4>4. Direitos do Titular</h4>
-            <p>
-              Você pode solicitar a qualquer momento a confirmação de tratamento, acesso, correção ou exclusão
-              dos seus dados pessoais pelos canais de contato da plataforma ServiçoJá.
-            </p>
-          </div>
+          <h4>4. Direitos do Titular</h4>
+          <p>
+            Você pode solicitar a qualquer momento a confirmação de tratamento, acesso, correção ou exclusão
+            dos seus dados pessoais pelos canais de contato da plataforma ServiçoJá.
+          </p>
+        </div>
 
-          <div class="modal-actions">
-            <button type="button" class="btn btn-danger" (click)="recusarLgpd()">Não aceitar</button>
-            <button type="button" class="btn btn-primary" (click)="aceitarLgpd()">Aceitar termos</button>
-          </div>
+        <div class="terms-actions">
+          <button type="button" class="btn btn-danger" (click)="recusarLgpd()">Não aceitar</button>
+          <button type="button" class="btn btn-primary" (click)="aceitarLgpd()">Aceitar termos</button>
         </div>
       </div>
     }
@@ -183,31 +182,37 @@ import { TipoUsuario } from '../../core/models/api.models';
       cursor: pointer;
     }
     .req { color: var(--danger); margin-left: 0.15rem; }
-    .modal-backdrop {
+    .terms-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 120;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 9998;
     }
-    .modal-lgpd {
-      max-width: 540px;
-      width: 100%;
-      max-height: 88vh;
+    .terms-panel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(540px, calc(100vw - 2rem));
+      max-height: 85vh;
       display: flex;
       flex-direction: column;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      padding: 1.4rem;
+      z-index: 9999;
       h2 { margin: 0 0 0.2rem; font-size: 1.35rem; }
     }
-    .modal-header {
+    .terms-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 1rem;
     }
-    .modal-close {
+    .terms-close {
       background: none;
       border: 1px solid var(--border);
       color: var(--text-muted);
@@ -218,14 +223,15 @@ import { TipoUsuario } from '../../core/models/api.models';
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       &:hover { color: var(--text); border-color: var(--primary); }
     }
-    .modal-subtitle {
+    .terms-subtitle {
       margin: 0 0 1rem;
       font-size: 0.85rem;
       color: var(--text-muted);
     }
-    .lgpd-content {
+    .terms-body {
       overflow-y: auto;
       padding: 0.9rem 1rem;
       border-radius: 9px;
@@ -235,7 +241,7 @@ import { TipoUsuario } from '../../core/models/api.models';
       h4 { margin: 0.85rem 0 0.25rem; color: var(--text); &:first-child { margin-top: 0; } }
       p { margin: 0; color: var(--text-muted); line-height: 1.5; }
     }
-    .modal-actions {
+    .terms-actions {
       display: flex;
       justify-content: flex-end;
       gap: 0.7rem;
