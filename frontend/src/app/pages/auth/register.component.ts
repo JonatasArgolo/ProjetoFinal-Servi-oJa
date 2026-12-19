@@ -69,21 +69,22 @@ import { TipoUsuario } from '../../core/models/api.models';
           }
 
           <div class="lgpd-check">
-            <label class="checkbox-label">
+            <div class="checkbox-label">
               <input
+                id="lgpd-checkbox"
                 type="checkbox"
                 name="lgpd"
                 [checked]="lgpdAceito()"
                 (click)="aoClicarLgpd($event)"
               />
               <span>
-                Li e aceito os
+                <label for="lgpd-checkbox">Li e aceito os </label>
                 <button type="button" class="link-inline" (click)="abrirModalLgpd($event)">
                   Termos de Privacidade e LGPD
                 </button>
                 <strong class="req">*</strong>
               </span>
-            </label>
+            </div>
           </div>
 
           <button class="btn btn-primary full" type="submit" [disabled]="carregando() || !lgpdAceito()">
@@ -98,10 +99,15 @@ import { TipoUsuario } from '../../core/models/api.models';
     </div>
 
     @if (mostrarModalLgpd()) {
-      <div class="modal-backdrop" (click)="recusarLgpd()">
+      <div class="modal-backdrop">
         <div class="card modal-lgpd" role="dialog" aria-modal="true" aria-labelledby="lgpd-title" (click)="$event.stopPropagation()">
-          <h2 id="lgpd-title">Termos de Privacidade e LGPD</h2>
-          <p class="modal-subtitle">Lei Geral de Proteção de Dados Pessoais — Lei nº 13.709/2018</p>
+          <div class="modal-header">
+            <div>
+              <h2 id="lgpd-title">Termos de Privacidade e LGPD</h2>
+              <p class="modal-subtitle">Lei Geral de Proteção de Dados Pessoais — Lei nº 13.709/2018</p>
+            </div>
+            <button type="button" class="modal-close" aria-label="Fechar" (click)="recusarLgpd()">✕</button>
+          </div>
 
           <div class="lgpd-content">
             <h4>1. Dados Coletados</h4>
@@ -195,6 +201,25 @@ import { TipoUsuario } from '../../core/models/api.models';
       flex-direction: column;
       h2 { margin: 0 0 0.2rem; font-size: 1.35rem; }
     }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .modal-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      &:hover { color: var(--text); border-color: var(--primary); }
+    }
     .modal-subtitle {
       margin: 0 0 1rem;
       font-size: 0.85rem;
@@ -246,6 +271,7 @@ export class RegisterComponent {
   readonly erro = signal<string | null>(null);
 
   aoClicarLgpd(event: Event) {
+    event.stopPropagation();
     if (!this.lgpdAceito()) {
       event.preventDefault();
       this.mostrarModalLgpd.set(true);
