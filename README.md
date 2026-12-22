@@ -52,7 +52,7 @@ projetoFinal/
 - [MySQL Server 8.x](https://dev.mysql.com/) rodando na porta `3306`
 
 ### 1. Configurar o Backend (API)
-padrão configurado: `Server=localhost;Port=3306;Database=projeto_servicos_db;Uid=root;Pwd=root;`).
+padrão configurado: `Server=localhost;Port=3306;Database=projeto_servicos_db;Uid=root;Pwd=root;`.
 ```powershell
 cd backend
 dotnet run
