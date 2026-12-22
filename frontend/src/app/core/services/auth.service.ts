@@ -42,6 +42,8 @@ export class AuthService {
   }
 
   logout() {
+    sessionStorage.removeItem(this.tokenKey);
+    sessionStorage.removeItem(this.userKey);
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
     this._user.set(null);
@@ -49,18 +51,22 @@ export class AuthService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+    return sessionStorage.getItem(this.tokenKey);
   }
 
   private salvarSessao(res: AuthResponse) {
-    localStorage.setItem(this.tokenKey, res.token);
-    localStorage.setItem(this.userKey, JSON.stringify(res.usuario));
+    sessionStorage.setItem(this.tokenKey, res.token);
+    sessionStorage.setItem(this.userKey, JSON.stringify(res.usuario));
     this._user.set(res.usuario);
   }
 
   private carregarUsuarioSalvo(): Usuario | null {
     try {
-      const raw = localStorage.getItem(this.userKey);
+      // Remove sessão antiga salva em localStorage para evitar login persistido após fechar o navegador
+      localStorage.removeItem(this.tokenKey);
+      localStorage.removeItem(this.userKey);
+
+      const raw = sessionStorage.getItem(this.userKey);
       return raw ? (JSON.parse(raw) as Usuario) : null;
     } catch {
       return null;

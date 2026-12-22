@@ -40,7 +40,7 @@ import { Categoria, Prestador, Servico } from '../../core/models/api.models';
           <p>Nenhum serviço encontrado para o filtro informado.</p>
         </div>
       } @else {
-        <div class="grid-3">
+        <div class="services-grid">
           @for (servico of servicos(); track servico.id) {
             <div class="card service-card">
               <div>
@@ -128,18 +128,25 @@ import { Categoria, Prestador, Servico } from '../../core/models/api.models';
         color: var(--text);
       }
     }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
     .service-card {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 1rem;
+      min-width: 0;
       h3 { margin: 0.65rem 0 0.4rem; }
       p { margin: 0; color: var(--text-muted); font-size: 0.92rem; }
     }
     .service-footer {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 0.75rem;
       border-top: 1px solid var(--border);
       padding-top: 0.85rem;
@@ -147,10 +154,15 @@ import { Categoria, Prestador, Servico } from '../../core/models/api.models';
     .price {
       display: flex;
       flex-direction: column;
+      white-space: nowrap;
       small { font-size: 0.75rem; color: var(--text-muted); }
       strong { font-size: 1rem; color: var(--text); }
     }
-    .card-actions { display: flex; gap: 0.45rem; }
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
     .providers-section {
       margin: 2.75rem 0 3rem;
       h2 { margin-bottom: 1rem; }
