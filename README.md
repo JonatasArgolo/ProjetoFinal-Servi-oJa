@@ -52,14 +52,11 @@ projetoFinal/
 - [MySQL Server 8.x](https://dev.mysql.com/) rodando na porta `3306`
 
 ### 1. Configurar o Backend (API)
-1. Ajuste a *connection string* em `backend/appsettings.Development.json` conforme a senha do seu MySQL local (padrão configurado: `Server=localhost;Port=3306;Database=projeto_servicos_db;Uid=root;Pwd=root;`).
-2. Execute a API:
+padrão configurado: `Server=localhost;Port=3306;Database=projeto_servicos_db;Uid=root;Pwd=root;`).
 ```powershell
 cd backend
 dotnet run
 ```
-Na primeira execução, a API aplica automaticamente as *migrations* (`MigrateAsync`) e popula dados iniciais (`DbSeeder`: categorias, serviços, perguntas dinâmicas e contas de demonstração).
-
 - **API:** `http://localhost:5254`
 - **Swagger UI:** `http://localhost:5254/swagger`
 - **Health Check:** `http://localhost:5254/api/health`
@@ -79,13 +76,11 @@ Acesse no navegador: `http://localhost:4200`
 
 ## Variáveis de Ambiente para Produção
 
-Ao realizar o *deploy* em nuvem (ex.: Render, Railway ou Azure), configure as variáveis de ambiente abaixo (sem versionar segredos no `appsettings.json`):
-
-- `ConnectionStrings__DefaultConnection` (ou `MYSQL_CONNECTION_STRING`): string de conexão do MySQL externo.
+- `ConnectionStrings__DefaultConnection`: string de conexão do MySQL externo.
 - `Jwt__Key`: chave secreta JWT com no mínimo 32 caracteres.
-- `Jwt__Issuer`: emissor do token (ex.: `ProjetoFinalAPI`).
-- `Jwt__Audience`: público do token (ex.: `ProjetoFinalClient`).
-- `Cors__AllowedOrigins__0`: URL do frontend publicado (ex.: `https://seu-app.vercel.app`).
+- `Jwt__Issuer`: emissor do token (`ProjetoFinalAPI`).
+- `Jwt__Audience`: público do token (`ProjetoFinalClient`).
+- `Cors__AllowedOrigins__0`: URL do frontend publicado (`https://seu-app.vercel.app`).
 - `WhatsApp__NumeroAtendimento`: número padrão para encaminhamento de solicitações (com DDI e DDD).
 
 ## Endpoints Principais da API
